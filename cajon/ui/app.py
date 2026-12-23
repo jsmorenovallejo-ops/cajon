@@ -3,13 +3,14 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import threading
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import QApplication
 
 from .. import APP_ID, APP_NAME
-from .. import paths
+from .. import paths, updater
 from ..db import DB
 from ..settings import Settings
 
@@ -87,6 +88,8 @@ def main(argv: list[str] | None = None) -> int:
         splash.set_progress(6, "Arrancando…", 12)
         splash.show()
         holder = {}
+        if updater.exe_path():  # restos de la última actualización
+            threading.Thread(target=updater.cleanup, args=(updater.exe_path(),), daemon=True).start()
 
         def build():
             splash.set_progress(12, "Preparando la interfaz…", 24)
@@ -97,12 +100,16 @@ def main(argv: list[str] | None = None) -> int:
                 w.pending_sweep = args.barrer
             w.booting = True
             w.on_boot = splash.set_progress
-            w.on_boot_done = lambda: splash.finish(lambda: motion.enter_window(w, w.enter_pieces))
+            w.on_boot_done = lambda: splash.finish(lambda: (motion.enter_window(w, w.enter_pieces),
+                                                            QTimer.singleShot(1200, w.updates.start)))
             splash.on_skip = w._boot_finish
             splash.set_progress(26, "Abriendo tu biblioteca…", 40)
         # deja que el logo empiece a entrar antes de montar la ventana (eso congela un momento la animación)
         QTimer.singleShot(650, build)
-        return app.exec()
+        rc = app.exec()
+        if "w" in holder and holder["w"].update_path:
+            updater.install_and_restart(holder["w"].update_path)
+        return rc
 
     w = MainWindow(settings, db)
     w.resize(1360, 820)

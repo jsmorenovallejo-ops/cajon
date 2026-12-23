@@ -424,6 +424,42 @@ def steps():
               "deshacer deja la canción como estaba (carátula incluida)")
     yield props_undo_check
 
+    def update_check():
+        """La ventana de «Nueva actualización»: avisa, y si la descarga falla Cajón sigue como estaba."""
+        from cajon import updater as UP
+        from cajon.ui import updates as UU
+        exe = os.path.join(work, "extra", "Cajon.exe")
+        with open(exe, "wb") as fh:
+            fh.write(b"viejo")
+        u = UP.Update("9.9.0", "http://127.0.0.1:9/nada", 98_800_000, "0" * 64,
+                      ["Columnas Curada y Cajones en Toda la música", "Aviso de versiones nuevas"])
+        real, real_dl = UP.exe_path, UP.download
+        UP.exe_path = lambda: exe
+        said = []
+        real_sheet = w.sheet
+        w.sheet = lambda title, *a, **k: (said.append(title), real_sheet(title, *a, **k))[1]
+        try:
+            answer_next_sheet(UU.LATER, "26_actualizacion")
+            w.updates.offer(u)
+            check(said[-1] == "Nueva actualización: Cajón 9.9.0" and not w.update_path, "«Más tarde» no toca nada")
+
+            def slow(u, exe, progress=None, cancel=None):
+                import time as _t
+                for i in range(12):
+                    progress("Descargando", u.size * i // 20, u.size)
+                    _t.sleep(0.1)
+                raise ValueError("incompleta")
+            UP.download = slow
+            QTimer.singleShot(900, lambda: shot("26b_descargando"))
+            QTimer.singleShot(1500, lambda: answer_next_sheet("Ahora no", "26c_fallo"))
+            w.updates.install(u)
+            check(said[-1] == "No se ha podido actualizar solo" and not w.update_path and w.isVisible(),
+                  "si la descarga falla, avisa y Cajón sigue abierto")
+        finally:
+            UP.exe_path, UP.download = real, real_dl
+            del w.sheet
+    yield update_check
+
     cur = {}
 
     def curate_start():

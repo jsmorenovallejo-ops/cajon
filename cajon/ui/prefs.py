@@ -143,6 +143,9 @@ class PrefsDialog(AquaDialog):
         self.clean = QCheckBox("Quitar las carpetas de origen que queden vacías")
         self.clean.setChecked(self.s.clean_empty)
         f.addRow("", self.clean)
+        self.updates = QCheckBox("Avisar al abrir si hay una versión nueva de Cajón")
+        self.updates.setChecked(self.s.check_updates)
+        f.addRow("", self.updates)
         self.template = QLineEdit(self.s.template or DEFAULT_TEMPLATE)
         f.addRow("Plantilla", self.template)
         help_ = QLabel("Variables: {artista} (el que barres), {artista_etiqueta}, {álbum}, {año}, {pista}, {título}, "
@@ -285,6 +288,7 @@ class PrefsDialog(AquaDialog):
         s.conflict = CONFLICTS[self.conflict.currentIndex()][0]
         s.simulate = self.simulate.isChecked()
         s.clean_empty = self.clean.isChecked()
+        s.check_updates = self.updates.isChecked()
         s.template = self.template.text().strip() or DEFAULT_TEMPLATE
         s.discogs_token = self.token.text().strip()
         if s.discogs_token:

@@ -25,6 +25,7 @@ from ..tags import read_stream_info
 from .analyzer import AudioAnalyzer
 from .player import Preview
 from .transport import Transport
+from .updates import Updates
 from ..models import AUDIO_EXT
 from .prefs import PrefsDialog
 from .preview import PreviewPanel, describe
@@ -91,6 +92,8 @@ class MainWindow(QWidget):
         self.booting = False
         self.on_boot = None
         self.on_boot_done = None
+        self.updates = Updates(self)
+        self.update_path = ""   # .exe nuevo ya descargado: app.main lo instala al cerrarse
         self._inbox_pending = False
         self._observer = None
         self._lcd_timer = QTimer(self)
@@ -228,6 +231,7 @@ class MainWindow(QWidget):
         m_gear.addAction("Indexar ahora", self.rescan)
         m_gear.addAction("Abrir carpeta de datos", lambda: util.reveal(os.path.dirname(self.db.path)))
         m_gear.addSeparator()
+        m_gear.addAction("Buscar actualizaciones…", lambda: self.updates.check_now())
         m_gear.addAction(f"Acerca de {APP_NAME}", self.about)
         gear.setMenu(m_gear)
         gear.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)

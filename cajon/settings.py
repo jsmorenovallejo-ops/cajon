@@ -40,6 +40,7 @@ class Settings:
     quarantine_dir: str = ""
     logo_opacity: int = 7              # % del logo de fondo (0 = sin logo)
     animations: bool = True            # movimiento suave en la interfaz
+    check_updates: bool = True         # avisar al abrir si hay una versión nueva en GitHub
     volume: int = 80                   # volumen del reproductor (0–100)
     autoplay_next: bool = True         # al acabar una canción, pasa a la siguiente de la lista
     dump_dest: str = ""                # último destino de «Volcar a carpetas»

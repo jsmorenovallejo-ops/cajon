@@ -26,7 +26,7 @@ Escribes un artista y pulsas Enter. Cajón encuentra todo lo que es suyo mirando
 
 ![Toda la música, con las columnas Curada y Cajones](docs/capturas/toda-la-musica.png)
 
-Hecho con Python, PySide6 (Qt), NumPy, PyAV y SQLite. Todo se queda en tu ordenador: solo se conecta a internet si buscas etiquetas en Discogs o MusicBrainz.
+Hecho con Python, PySide6 (Qt), NumPy, PyAV y SQLite. Todo se queda en tu ordenador: solo se conecta a internet si buscas etiquetas en Discogs o MusicBrainz, y al abrirse, para ver si hay una versión nueva (se puede desactivar).
 
 Su interfaz imita iTunes 7–8 y Mac OS X Tiger/Leopard: barra unificada, pantalla LCD, botones Aqua de gel, filas con rayas, tema Graphite opcional y tipografía estilo Eurostile.
 
@@ -47,6 +47,15 @@ La interfaz tiene animaciones suaves al estilo Mac OS X: la barra de selección 
 ```
 
 Crea una biblioteca falsa con nombres feos tipo Soulseek (incluido un «LOSSLESS» falso para probar el espectrograma) y usa sus propios ajustes. Todo se guarda en `%LOCALAPPDATA%\Cajon\demo\`. También funciona con `Cajon.exe --demo`.
+
+## Actualizaciones
+
+Al abrirse, Cajón mira si hay una versión nueva publicada en [Releases](https://github.com/jsmorenovallejo-ops/cajon/releases). Si la hay, sale la ventana **Nueva actualización** con las novedades:
+
+- **Actualizar ahora** la descarga, comprueba que es exactamente el archivo publicado y vuelve a abrir Cajón ya actualizado. Si está moviendo archivos, espera a que acabe.
+- **Más tarde** no toca nada; te lo recordará la próxima vez que lo abras.
+
+Tu música, tus cajones, tus sets y tus ajustes no cambian. Puedes mirarlo cuando quieras en el menú del engranaje → *Buscar actualizaciones…*, y quitar el aviso en *Ajustes → General*. La versión 1.0.0 no tenía este aviso: para pasar de ella a la 1.1.0 hay que descargarla una vez a mano.
 
 ## Cómo se usa
 
@@ -333,6 +342,8 @@ Generar `dist\Cajon.exe`:
 .venv\Scripts\python.exe tools\build_exe.py
 ```
 
+Publicar una versión: sube el número en `cajon/__init__.py`, genera el `.exe` y crea una release con la etiqueta `vX.Y.Z` y el archivo `Cajon.exe`. Las líneas con guion de las notas salen como novedades en la ventana de actualización. Subir código sin crear una release no avisa a nadie.
+
 ```
 cajon/
   normalize.py   limpieza de nombres (Soulseek, tildes, créditos, números de pista)
@@ -346,6 +357,7 @@ cajon/
   fingerprint.py huella acústica propia para reconocer la misma canción
   quality.py     análisis por lotes, duplicados, mejor versión y usuarios de Soulseek
   demo.py        biblioteca de prueba
+  updater.py     buscar, comprobar e instalar versiones nuevas
   ui/            interfaz Qt (tema Aqua/Graphite, LCD, hojas, vistas)
   assets/fonts/  Saira Semi Condensed y Michroma (SIL Open Font License)
 tests/           pytest
