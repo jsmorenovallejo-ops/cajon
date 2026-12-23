@@ -4,6 +4,8 @@
 
 Escribes un artista y pulsas Enter. Cajón encuentra todo lo que es suyo mirando las etiquetas, las carpetas y los nombres de archivo («Burial», «Burial & Four Tet», «Burrial»…) y lo mete en la carpeta que le digas. Después te ayuda a escuchar, limpiar, curar y preparar esa música para pinchar. Los archivos que mueve o etiqueta se pueden deshacer con Ctrl+Z.
 
+**[⬇ Descargar Cajón para Windows](https://github.com/jsmorenovallejo-ops/cajon/releases/latest/download/Cajon.exe)**
+
 ![Barrido por artista: variantes del nombre y archivos encontrados](docs/capturas/barrido.png)
 
 **Ordenar**
@@ -32,7 +34,7 @@ La interfaz tiene animaciones suaves al estilo Mac OS X: la barra de selección 
 
 ## Cómo abrirlo
 
-**Opción 1: el `.exe`.** Ejecuta `dist\Cajon.exe`. Es un solo archivo portable y no necesita instalar nada. No está en el repositorio (pesa unos 100 MB); se genera con `tools\build_exe.py` (ver [Para desarrolladores](#para-desarrolladores)).
+**Opción 1: el `.exe`.** [Descarga `Cajon.exe`](https://github.com/jsmorenovallejo-ops/cajon/releases/latest/download/Cajon.exe) y ábrelo. Es un solo archivo portable para Windows de 64 bits y no necesita instalar nada. Como no está firmado, Windows puede avisar la primera vez: pulsa *Más información → Ejecutar de todas formas*. Todas las versiones están en [Releases](https://github.com/jsmorenovallejo-ops/cajon/releases/latest).
 
 **Opción 2: desde el código.** Haz doble clic en `Cajon.bat`. La primera vez crea el entorno de Python e instala las dependencias. Necesita Python 3.11 o superior.
 
