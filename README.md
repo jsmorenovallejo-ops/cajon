@@ -34,7 +34,7 @@ La interfaz tiene animaciones suaves al estilo Mac OS X: la barra de selección 
 
 ## Cómo abrirlo
 
-**Opción 1: el `.exe`.** [Descarga `Cajon.exe`](https://github.com/jsmorenovallejo-ops/cajon/releases/latest/download/Cajon.exe) y ábrelo. Es un solo archivo portable para Windows de 64 bits y no necesita instalar nada. Como no está firmado, Windows puede avisar la primera vez: pulsa *Más información → Ejecutar de todas formas*. Todas las versiones están en [Releases](https://github.com/jsmorenovallejo-ops/cajon/releases/latest).
+**Opción 1: el `.exe`.** [Descarga `Cajon.exe`](https://github.com/jsmorenovallejo-ops/cajon/releases/latest/download/Cajon.exe) y ábrelo. Es un solo archivo portable para Windows de 64 bits y no necesita instalar nada. Como no está firmado, Windows puede avisar la primera vez: pulsa *Más información → Ejecutar de todas formas*. Todas las versiones están en [Releases](https://github.com/jsmorenovallejo-ops/cajon/releases).
 
 **Opción 2: desde el código.** Haz doble clic en `Cajon.bat`. La primera vez crea el entorno de Python e instala las dependencias. Necesita Python 3.11 o superior.
 
