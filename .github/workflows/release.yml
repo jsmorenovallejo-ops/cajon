@@ -1,0 +1,55 @@
+# Publica una versión: al subir una etiqueta vX.Y.Z compila Cajon.exe, lo prueba y crea la release.
+# Si algo falla no se publica nada y quien tiene Cajón sigue con la versión que tenía.
+name: Publicar versión
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: "1"
+  QT_QPA_PLATFORM: offscreen
+
+jobs:
+  publicar:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11.9"
+          cache: pip
+          cache-dependency-path: requirements-build.txt
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements-build.txt
+      - name: La etiqueta coincide con el código y hay novedades
+        run: python tools/release_notes.py "$GITHUB_REF_NAME" > "$RUNNER_TEMP/notas.md" && cat "$RUNNER_TEMP/notas.md"
+      - name: Pruebas
+        run: python -m pytest -q
+      - name: Compilar Cajon.exe
+        run: python tools/build_exe.py
+      - name: El programa arranca y una versión antigua se actualiza a esta
+        run: python tools/update_test.py dist/Cajon.exe
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(sha256sum dist/Cajon.exe | cut -d' ' -f1)
+          printf '\nSHA-256: `%s`\n' "$sha" >> "$RUNNER_TEMP/notas.md"
+          # en borrador hasta que el archivo esté subido entero: nadie ve un aviso a medias
+          gh release create "$GITHUB_REF_NAME" dist/Cajon.exe --draft --verify-tag \
+            --title "Cajón ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notas.md"
+          subido=$(gh release view "$GITHUB_REF_NAME" --json assets --jq '.assets[0].state + " " + .assets[0].digest')
+          test "$subido" = "uploaded sha256:$sha"
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

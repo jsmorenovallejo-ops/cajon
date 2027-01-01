@@ -1,0 +1,24 @@
+# Las versiones exactas con las que se prueba y se compila el .exe (pip freeze del entorno de desarrollo)
+altgraph==0.17.5
+av==18.1.0
+colorama==0.4.6
+iniconfig==2.3.1
+mutagen==1.48.1
+numpy==2.4.6
+packaging==26.3
+pefile==2024.8.26
+pillow==13.0.0
+pluggy==1.7.0
+Pygments==2.21.0
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.10
+PySide6==6.12.0
+PySide6_Addons==6.12.0
+PySide6_Essentials==6.12.0
+PySide6_Pdf==6.12.0.140
+PySide6_WebEngine==6.12.0.140
+pytest==9.2.0
+pywin32-ctypes==0.2.3
+RapidFuzz==3.14.6
+shiboken6==6.12.0
+watchdog==7.1.0

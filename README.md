@@ -342,7 +342,18 @@ Generar `dist\Cajon.exe`:
 .venv\Scripts\python.exe tools\build_exe.py
 ```
 
-Publicar una versión: sube el número en `cajon/__init__.py`, genera el `.exe` y crea una release con la etiqueta `vX.Y.Z` y el archivo `Cajon.exe`. Las líneas con guion de las notas salen como novedades en la ventana de actualización. Subir código sin crear una release no avisa a nadie.
+Publicar una versión:
+
+1. Cambia el número en `cajon/__init__.py` y añade su apartado en `NOVEDADES.md` (las líneas con guion salen en la ventana de actualización).
+2. Sube el código y una etiqueta con ese número:
+
+```bash
+git push origin main
+git tag v1.2.0
+git push origin v1.2.0
+```
+
+GitHub compila `Cajon.exe`, pasa las pruebas, comprueba que arranca y que una versión antigua se actualiza a él (`tools/update_test.py`) y, solo si todo va bien, publica la release. Subir código sin etiqueta no avisa a nadie.
 
 ```
 cajon/
