@@ -5,12 +5,12 @@ import os
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QBrush, QColor
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QLabel, QMenu, QPushButton, QStackedWidget, QTreeWidget,
+from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QMenu, QPushButton, QStackedWidget, QTreeWidget,
                                QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from ...soulseek import InboxItem, inbox_items
 from .. import dragout, icons, util
-from ..widgets import EmptyState, HeaderBar, SectionLabel, primary, tidy_view
+from ..widgets import ElidedLabel, EmptyState, HeaderBar, SectionLabel, primary, tidy_view
 
 
 class InboxView(QWidget):
@@ -23,16 +23,22 @@ class InboxView(QWidget):
         lay.setSpacing(0)
         hb = HeaderBar()
         hb.lay.addWidget(SectionLabel("Bandeja de entrada"))
-        self.where = QLabel("")
+        self.where = ElidedLabel("")
         self.where.setObjectName("Muted")
         hb.lay.addSpacing(8)
-        hb.lay.addWidget(self.where)
-        hb.lay.addStretch(1)
-        self.auto = QCheckBox("Aplicar reglas automáticamente")
+        hb.lay.addWidget(self.where, 1)
+        self.auto = QCheckBox("Reglas automáticas")
         self.auto.setChecked(app.settings.auto_apply_rules)
-        self.auto.setToolTip("Cuando termine una descarga, si hay una regla para ese artista, se mueve sola.")
+        self.auto.setToolTip("Aplicar las reglas automáticamente: cuando termine una descarga, si hay una regla para ese artista, se mueve sola.")
         self.auto.toggled.connect(self._auto_toggled)
         hb.lay.addWidget(self.auto)
+        self.add_btn = QPushButton("Añadir a cajón")
+        self.add_btn.setToolTip("Selecciona canciones o carpetas (Ctrl o Mayús para varias) y mételas en un cajón o un set")
+        self.add_btn.setEnabled(False)
+        add_menu = QMenu(self.add_btn)
+        add_menu.aboutToShow.connect(lambda: self._fill_add_menu(add_menu))
+        self.add_btn.setMenu(add_menu)
+        hb.lay.addWidget(self.add_btn)
         refresh = QPushButton("Actualizar")
         refresh.clicked.connect(lambda: self.app.refresh_inbox(force=True))
         hb.lay.addWidget(refresh)
@@ -65,6 +71,7 @@ class InboxView(QWidget):
         self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self._menu)
         self.tree.itemDoubleClicked.connect(self._double)
+        self.tree.itemSelectionChanged.connect(lambda: self.add_btn.setEnabled(bool(self.tree.selectedItems())))
         self.stack.addWidget(self.tree)
         lay.addWidget(self.stack, 1)
 
@@ -171,6 +178,18 @@ class InboxView(QWidget):
                 if os.path.isfile(path):
                     out.setdefault(os.path.normcase(path), path)
         return list(out.values())
+
+    def _fill_add_menu(self, m: QMenu) -> None:
+        """El botón «Añadir a cajón»: tus cajones a la vista y los sets en un submenú, para lo seleccionado."""
+        m.clear()
+        paths = self._paths_of(self.tree.selectedItems())
+        if not paths:
+            m.addAction("Esas canciones ya no están en la Bandeja").setEnabled(False)
+            return
+        m.addSection(util.plural(len(paths), "canción", "canciones"))
+        self.app.add_to_menu(m, paths)
+        m.addSeparator()
+        self.app.add_to_menu(m.addMenu("Añadir a un set"), paths, sets=True)
 
     def _menu(self, pos) -> None:
         item = self.tree.itemAt(pos)

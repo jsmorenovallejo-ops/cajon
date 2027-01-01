@@ -1283,24 +1283,26 @@ class MainWindow(QWidget):
             self.sheet("No se pudieron escribir las etiquetas", err[-800:], ["Vale"], "Vale")
         self.runner.run(job, done, fail, self._progress_cb("Etiquetas"))
 
-    def crate_menu(self, menu: QMenu, paths: list[str]) -> None:
-        """«Añadir a cajón» y «Añadir a un set», cada uno con los que hay y uno nuevo, y las demás acciones de pista."""
+    def add_to_menu(self, menu: QMenu, paths: list[str], sets: bool = False) -> None:
+        """Llena un menú con tus cajones (o tus sets) y «Nuevo… con esto»."""
         from .. import crates as C
         from ..sets import SETS_FOLDER
-        manual = [c for c in C.list_crates(self.db) if not c["smart"]]
+        mine = [c for c in C.list_crates(self.db) if not c["smart"] and (c["folder"] == SETS_FOLDER) == sets]
+        for c in mine:
+            menu.addAction(c["name"] if sets else C.crate_label(c),
+                           lambda cid=c["id"], name=c["name"]: self._add_to_crate(cid, name, paths))
+        if mine:
+            menu.addSeparator()
+        if sets:
+            menu.addAction("Nuevo set con esto…", lambda: self._new_with(self.sets_view.new_set(paths), len(paths)))
+        else:
+            menu.addAction("Nuevo cajón con esto…",
+                           lambda: self._new_with(self.crates_view.new_crate(False, paths), len(paths)))
 
-        def submenu(title: str, items: list[dict], new_text: str, new) -> None:
-            sub = menu.addMenu(title)
-            for c in items:
-                label = c["name"] if c["folder"] == SETS_FOLDER else C.crate_label(c)
-                sub.addAction(label, lambda cid=c["id"], name=c["name"]: self._add_to_crate(cid, name, paths))
-            if items:
-                sub.addSeparator()
-            sub.addAction(new_text, new)
-        submenu("Añadir a cajón", [c for c in manual if c["folder"] != SETS_FOLDER], "Nuevo cajón con esto…",
-                lambda: self._new_with(self.crates_view.new_crate(False, paths), len(paths)))
-        submenu("Añadir a un set", [c for c in manual if c["folder"] == SETS_FOLDER], "Nuevo set con esto…",
-                lambda: self._new_with(self.sets_view.new_set(paths), len(paths)))
+    def crate_menu(self, menu: QMenu, paths: list[str]) -> None:
+        """«Añadir a cajón» y «Añadir a un set», cada uno con los que hay y uno nuevo, y las demás acciones de pista."""
+        self.add_to_menu(menu.addMenu("Añadir a cajón"), paths)
+        self.add_to_menu(menu.addMenu("Añadir a un set"), paths, sets=True)
         self.info_action(menu, paths)
         self.cues_action(menu, paths)
         menu.addAction("Buscar etiquetas (Discogs)…", lambda: self.tag_files(paths))

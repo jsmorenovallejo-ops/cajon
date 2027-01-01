@@ -479,6 +479,7 @@ def steps():
         tops = [v.tree.topLevelItem(i) for i in range(v.tree.topLevelItemCount())]
         folder = next(i for i in tops if i.childCount() >= 2)
         loose = next(i for i in tops if os.path.isfile(i.data(0, role)))
+        check(not v.add_btn.isEnabled(), "botón «Añadir a cajón» apagado sin nada seleccionado")
         folder.setExpanded(True)
         folder.setSelected(True)
         folder.child(0).setSelected(True)   # ya va dentro de la carpeta: no debe contar dos veces
@@ -488,7 +489,18 @@ def steps():
         subs = {x.text(): x.menu() for x in m.actions() if x.menu()}
         check({"Añadir a cajón", "Añadir a un set"} <= set(subs), f"la Bandeja deja añadir a cajones y sets ({list(subs)})")
         check("Set bandeja" not in [x.text() for x in subs["Añadir a cajón"].actions()], "los sets van en su propio menú")
-        next(x for x in subs["Añadir a cajón"].actions() if x.text() == "Fichajes").trigger()
+        # el cajón, con el botón de arriba; el set, con el clic derecho
+        bm = v.add_btn.menu()
+        bm.aboutToShow.emit()
+        check(v.add_btn.isEnabled() and {"Fichajes", "Nuevo cajón con esto…", "Añadir a un set"}
+              <= {x.text() for x in bm.actions()}, f"el botón enseña los cajones ({[x.text() for x in bm.actions()]})")
+        shot("27_bandeja_boton")
+        bm.popup(v.add_btn.mapToGlobal(v.add_btn.rect().bottomLeft()))
+        app.processEvents()
+        bm.grab().save(os.path.join(shots, "27b_bandeja_menu.png"))
+        act = next(x for x in bm.actions() if x.text() == "Fichajes")
+        bm.hide()
+        act.trigger()
         next(x for x in subs["Añadir a un set"].actions() if x.text() == "Set bandeja").trigger()
         cur["paths"] = C.crate_paths(db, cur["crate"])
         check(len(cur["paths"]) == n and C.crate_paths(db, cur["set"]) == cur["paths"],

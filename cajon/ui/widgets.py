@@ -566,6 +566,24 @@ class SectionLabel(QLabel):
         self.setFont(fonts.display_font(8, 1.3))
 
 
+class ElidedLabel(QLabel):
+    """Etiqueta que recorta con «…» en vez de empujar a los botones de al lado."""
+
+    def minimumSizeHint(self) -> QSize:
+        return QSize(24, super().minimumSizeHint().height())
+
+    def sizeHint(self) -> QSize:
+        return QSize(min(super().sizeHint().width(), 420), super().sizeHint().height())
+
+    def paintEvent(self, e):
+        p = QPainter(self)
+        p.setFont(self.font())
+        p.setPen(self.palette().color(self.foregroundRole()))
+        txt = self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width())
+        p.drawText(self.rect(), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, txt)
+        p.end()
+
+
 class MiniBar(QWidget):
     """Barra inferior de la lista lateral, con botones cuadrados (+ y engranaje)."""
 

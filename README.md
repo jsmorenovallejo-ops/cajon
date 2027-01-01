@@ -167,7 +167,7 @@ En *Biblioteca → Toda la música* (y en *Sin etiquetas*) hay dos columnas:
 - **Curada**: visto verde si la has añadido tú a algún cajón o set. Haz clic en la cabecera para poner juntas las curadas o las que te faltan. Arriba sale cuántas llevas.
 - **Cajones**: todos los cajones y sets donde está. Primero los que has puesto tú y después, los cajones inteligentes en los que entra por sus reglas (en gris si solo está por reglas: eso no cuenta como curada). Pasa el ratón por encima para ver la lista completa con sus carpetas.
 
-Para añadir canciones, clic derecho → **Añadir a cajón** o **Añadir a un set** en cualquier lista, también en la **Bandeja de entrada** de Soulseek: ahí puedes seleccionar varias descargas con Ctrl o Mayús, y una carpeta cuenta como todas sus canciones. Si después Cajón mueve el archivo (por una regla o un barrido), sigue en sus cajones y sets.
+Para añadir canciones, clic derecho → **Añadir a cajón** o **Añadir a un set** en cualquier lista. En la **Bandeja de entrada** de Soulseek tienes además el botón **Añadir a cajón** arriba: selecciona las descargas (Ctrl o Mayús para varias; una carpeta cuenta como todas sus canciones) y elige dónde van. Si después Cajón mueve el archivo (por una regla o un barrido), sigue en sus cajones y sets.
 
 ## Grid y cues
 

@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (QAbstractButton, QButtonGroup, QHBoxLayout, QLabe
 
 from ..analysis import Analysis, Verdict, khz
 from . import fonts, theme, util
+from .widgets import ElidedLabel
 
 
 def _spek_palette() -> list[int]:
@@ -313,24 +314,6 @@ class _Pill(QLabel):
         self.show()
 
 
-class _Elided(QLabel):
-    """Etiqueta que recorta con «…» en vez de empujar a los botones de al lado."""
-
-    def minimumSizeHint(self) -> QSize:
-        return QSize(24, super().minimumSizeHint().height())
-
-    def sizeHint(self) -> QSize:
-        return QSize(min(super().sizeHint().width(), 420), super().sizeHint().height())
-
-    def paintEvent(self, e):
-        p = QPainter(self)
-        p.setFont(self.font())
-        p.setPen(self.palette().color(self.foregroundRole()))
-        txt = self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width())
-        p.drawText(self.rect(), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, txt)
-        p.end()
-
-
 class PreviewPanel(QWidget):
     seek = Signal(float)
     playPause = Signal()
@@ -365,9 +348,9 @@ class PreviewPanel(QWidget):
         hl.addWidget(self.cover)
         col = QVBoxLayout()
         col.setSpacing(0)
-        self.title = _Elided("")
+        self.title = ElidedLabel("")
         self.title.setFont(fonts.ui_font(13, QFont.Weight.DemiBold))
-        self.info = _Elided("")
+        self.info = ElidedLabel("")
         self.info.setObjectName("Muted")
         col.addWidget(self.title)
         col.addWidget(self.info)
